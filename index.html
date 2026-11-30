@@ -407,6 +407,108 @@
         .mtrack{ animation:none; }
       }
     </style>
+    <style>
+      /* ===== layout redesign: centered hero, tab bar, list-row tools, sheet workspace ===== */
+      main[id], section[id]{ scroll-margin-top:84px; }
+
+      /* header: nav becomes a glass pill */
+      .bar{ padding:.6rem 1.1rem; }
+      nav.main{ background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:.3rem; }
+      nav.main a{ padding:.45rem .85rem; }
+      .langbtn{ border-color:transparent; background:var(--surface2); }
+      @media (max-width:760px){
+        nav.main{ background:none; border:none; padding:0; }
+        .langbtn{ border:1.5px solid var(--line2); background:var(--surface); }
+      }
+
+      /* hero: centered single column (was a two-column split) */
+      .hero-in{ grid-template-columns:1fr; justify-items:center; text-align:center; gap:2.2rem; padding:3.2rem 1.1rem 3rem; }
+      .hero-in > div:first-child{ max-width:47rem; display:flex; flex-direction:column; align-items:center; }
+      .hero-in > div:last-child{ width:100%; }
+      h1{ font-size:clamp(2.6rem, 6.4vw, 4.3rem); }
+      .hero p.lead{ margin-inline:auto; }
+      .searchwrap{ width:100%; max-width:38rem; }
+      #toolSearch{ border-radius:999px; padding:1.05rem 1.4rem; padding-inline-start:3.2rem; font-size:1.1rem; }
+      .promises{ justify-content:center; }
+
+      /* stats: one joined glass bar with dividers (was 4 separate boxes) */
+      .stats{ width:100%; max-width:47rem; grid-template-columns:repeat(4,1fr); gap:0; padding:.55rem .4rem;
+        background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+        backdrop-filter:blur(16px) saturate(1.35); -webkit-backdrop-filter:blur(16px) saturate(1.35); }
+      .stat{ background:transparent; border:none; border-radius:0; text-align:center; padding:.55rem .4rem; backdrop-filter:none; -webkit-backdrop-filter:none; }
+      .stat + .stat{ border-inline-start:1px solid var(--line); }
+      @media (max-width:560px){
+        .stats{ grid-template-columns:repeat(2,1fr); gap:.5rem; padding:0; background:none; border:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+        .stat{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); }
+      }
+
+      /* demo: full-width processing strip, file rows side by side */
+      .demo{ display:grid; grid-template-columns:repeat(3,1fr); gap:.7rem; text-align:start; }
+      .demo .win{ grid-column:1 / -1; margin-bottom:.1rem; }
+      .demo .note{ grid-column:1 / -1; margin-top:.1rem; }
+      .filerow{ margin-bottom:0; }
+      @media (max-width:900px){ .demo{ grid-template-columns:1fr; } }
+
+      /* category tab bar: sticky filter pills above the tools */
+      .tabs{ position:sticky; top:74px; z-index:45; display:flex; flex-wrap:wrap; gap:.45rem; padding:.55rem; margin-bottom:1.8rem;
+        background:rgba(8,13,10,.85); border:1px solid var(--glass-border); border-radius:999px; box-shadow:var(--shadow);
+        backdrop-filter:blur(18px) saturate(1.5); -webkit-backdrop-filter:blur(18px) saturate(1.5); }
+      .tab{ display:inline-flex; align-items:center; gap:.5rem; border:1px solid transparent; background:transparent; color:var(--ink2);
+        border-radius:999px; padding:.55rem 1.05rem; font-weight:800; font-size:.95rem; min-height:2.6rem;
+        transition:background .2s, color .2s; }
+      .tab:hover{ background:var(--surface2); color:var(--ink); }
+      .tab.on{ background:var(--brand-solid); color:#fff; box-shadow:0 6px 16px rgba(14,168,115,.35); }
+      .tab .cdot{ width:9px; height:9px; border-radius:3px; flex:none; }
+      @media (max-width:560px){ .tabs{ border-radius:20px; top:66px; } .tab{ flex:1 1 30%; justify-content:center; } }
+
+      /* category headers: larger, ruled, with a tool count */
+      .cat{ margin-top:2.6rem; }
+      .cat h3{ font-size:1.5rem; padding-bottom:.75rem; margin-bottom:1.1rem; border-bottom:1px solid var(--line); }
+      .cat h3 .cdot{ width:14px; height:14px; border-radius:5px; }
+      .ccount{ margin-inline-start:.35rem; background:var(--surface2); border:1px solid var(--line); color:var(--ink2);
+        font-size:.8rem; font-weight:800; border-radius:999px; padding:.12rem .65rem; }
+
+      /* tool cards become horizontal list rows with a circular open button */
+      .grid{ grid-template-columns:1fr 1fr; gap:.9rem; }
+      @media (max-width:920px){ .grid{ grid-template-columns:1fr; } }
+      .card{ flex-direction:row; align-items:center; gap:1rem; padding:1.05rem 1.15rem; border-radius:18px; }
+      .card:hover{ transform:translateY(-3px); }
+      .card .tic{ width:60px; height:60px; border-radius:16px; flex:none; }
+      .card .ctext{ flex:1; min-width:0; display:block; }
+      .card h4{ font-size:1.08rem; }
+      .card p{ font-size:.9rem; }
+      .card .go{ width:42px; height:42px; flex:none; border-radius:50%; border:1.5px solid var(--line2);
+        display:grid; place-items:center; color:var(--brand);
+        transition:background .2s, color .2s, border-color .2s; }
+      .card:hover .go{ background:var(--brand-solid); border-color:transparent; color:#fff; }
+
+      /* comparison: dashed "others" card vs filled gradient AlaTool card */
+      .vscard.bad{ background:transparent; border:1.5px dashed var(--line2); }
+      .vscard.good{ background:linear-gradient(160deg, rgba(47,214,158,.14), rgba(47,214,158,.04)); }
+
+      /* steps: connected timeline on desktop */
+      @media (min-width:821px){
+        .steps{ position:relative; }
+        .steps::before{ content:""; position:absolute; top:23px; inset-inline:14%; border-top:2px dashed var(--line2); }
+        .step{ background:transparent; border:none; text-align:center; padding:0 .9rem; position:relative;
+          backdrop-filter:none; -webkit-backdrop-filter:none; }
+        .step .num{ margin:0 auto .8rem; width:46px; height:46px; background:var(--bg); border:2px solid var(--accent); position:relative; z-index:1; }
+      }
+
+      /* workspace: a sheet that rises, with a glass header bar */
+      #workspace.open{ animation:wsup .45s cubic-bezier(.2,.8,.3,1); }
+      html[dir="ltr"] #workspace.open{ animation-name:wsup; }
+      @keyframes wsup{ from{ opacity:0; transform:translateY(28px);} to{ opacity:1; transform:none;} }
+      #workspace .wrap{ max-width:920px; }
+      .ws-head{ background:var(--glass); border:1px solid var(--glass-border); border-radius:var(--r-lg);
+        padding:1rem 1.2rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+        backdrop-filter:blur(16px) saturate(1.35); -webkit-backdrop-filter:blur(16px) saturate(1.35); }
+      .panel{ border-radius:26px; padding:1.7rem; }
+      .drop{ background:linear-gradient(160deg, rgba(47,214,158,.10), rgba(255,255,255,.03)); padding:2.4rem 1.2rem; }
+      .drop .dic{ background:var(--brand-solid); color:#fff; border:none; box-shadow:0 8px 20px rgba(14,168,115,.35); }
+      .btn{ background:linear-gradient(135deg, #13BC85, #0A8A5F); }
+      @media (max-width:560px){ .panel{ padding:1.15rem; } }
+    </style>
   </head>
   <body>
     <header class="site">
@@ -494,6 +596,7 @@
           <p data-i18n="tools_p">كل أداة بتفتح في صفحة شغل بسيطة: اسحب ملفك، اضبط اختيارك، وحمّل النتيجة. من غير حساب ومن غير انتظار.</p>
         </div>
         <div class="noresults" id="noResults"><span data-i18n="no_results">مفيش أداة بالاسم ده — جرّب كلمة تانية زي «PDF» أو «صورة» أو «عمر».</span></div>
+        <div class="tabs" id="catTabs"></div>
         <div id="toolCats"></div>
       </main>
 
@@ -1271,8 +1374,9 @@
         var tools = TOOLS.filter(function(x){ return x.cat===cat.id; });
         if (!tools.length) return;
         var sec = document.createElement("div"); sec.className = "cat rv";
+        sec.setAttribute("data-cat", cat.id);
         var h = document.createElement("h3");
-        h.innerHTML = '<span class="cdot" style="background:'+cat.color+'"></span>' + (LANG==="ar"?cat.ar:cat.en);
+        h.innerHTML = '<span class="cdot" style="background:'+cat.color+'"></span>' + (LANG==="ar"?cat.ar:cat.en) + '<span class="ccount">'+tools.length+'</span>';
         sec.appendChild(h);
         var grid = document.createElement("div"); grid.className = "grid";
         tools.forEach(function(tool){
@@ -1281,14 +1385,15 @@
           b.setAttribute("data-kw", (tool.ar.n+" "+tool.en.n+" "+tool.kw).toLowerCase());
           var info = tool[LANG] || tool.ar;
           b.innerHTML = '<span class="tic" style="background:'+cat.soft+';color:'+cat.color+'">'+icon(tool.icon)+'</span>' +
-            '<h4>'+info.n+'</h4><p>'+info.d+'</p>' +
-            '<span class="go">'+t("open_tool")+' <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span>';
+            '<span class="ctext"><h4>'+info.n+'</h4><p>'+info.d+'</p></span>' +
+            '<span class="go" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span>';
           b.addEventListener("click", function(){ openTool(tool.id); });
           grid.appendChild(b);
         });
         sec.appendChild(grid); host.appendChild(sec);
       });
       observeReveals(host);
+      buildTabs();
     }
     function buildMarquee(){
       var names = TOOLS.map(function(x){ return (LANG==="ar"?x.ar.n:x.en.n); });
@@ -1345,19 +1450,45 @@
       });
     });
 
-    /* ============ search filter ============ */
-    document.getElementById("toolSearch").addEventListener("input", function(){
-      var q = this.value.trim().toLowerCase(); var anyVisible = false;
+    /* ============ category tabs + search filter ============ */
+    var catFilter = "all";
+    function buildTabs(){
+      var host = document.getElementById("catTabs"); if (!host) return;
+      host.innerHTML = "";
+      var defs = [{ id:"all", color:"var(--brand)", ar:"الكل", en:"All" }].concat(CATS);
+      defs.forEach(function(c){
+        var b = document.createElement("button"); b.type = "button";
+        b.className = "tab" + (catFilter === c.id ? " on" : "");
+        b.setAttribute("data-catfilter", c.id);
+        b.innerHTML = '<span class="cdot" style="background:'+c.color+'"></span>' + (LANG==="ar" ? c.ar : c.en);
+        b.addEventListener("click", function(){
+          catFilter = c.id;
+          host.querySelectorAll(".tab").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-catfilter") === catFilter); });
+          applyFilters();
+          document.getElementById("tools").scrollIntoView({ behavior:"smooth", block:"start" });
+        });
+        host.appendChild(b);
+      });
+    }
+    function applyFilters(){
+      var q = document.getElementById("toolSearch").value.trim().toLowerCase();
+      var anyVisible = false;
       document.querySelectorAll(".card[data-tool]").forEach(function(c){
         var show = !q || c.getAttribute("data-kw").indexOf(q) > -1;
-        c.classList.toggle("hide", !show); if (show) anyVisible = true;
+        c.classList.toggle("hide", !show);
       });
       document.querySelectorAll("#toolCats .cat").forEach(function(cat){
+        var tabOk = catFilter === "all" || cat.getAttribute("data-cat") === catFilter;
         var any = cat.querySelectorAll(".card:not(.hide)").length > 0;
-        cat.style.display = any ? "" : "none";
+        var vis = tabOk && any;
+        cat.style.display = vis ? "" : "none";
+        if (vis) anyVisible = true;
       });
-      document.getElementById("noResults").classList.toggle("show", !!q && !anyVisible);
-      if (q) document.getElementById("tools").scrollIntoView({ behavior:"smooth", block:"start" });
+      document.getElementById("noResults").classList.toggle("show", !anyVisible);
+    }
+    document.getElementById("toolSearch").addEventListener("input", function(){
+      applyFilters();
+      if (this.value.trim()) document.getElementById("tools").scrollIntoView({ behavior:"smooth", block:"start" });
     });
 
     /* ============ reveal + counters ============ */
