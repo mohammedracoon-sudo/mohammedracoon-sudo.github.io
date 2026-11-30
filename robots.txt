@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mohammedracoon-sudo.github.io/sitemap.xml
